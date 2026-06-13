@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-mode">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Control Board | Postman to Pytest Migrator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        orange: { 500: '#FF6B00', 600: '#E05E00' },
+                        blue: { 500: '#0A66C2', 600: '#0854A0' },
+                        slate: { 900: '#0F172A', 800: '#1E293B', 950: '#0B0F19' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-primary text-primary transition-all duration-300 min-h-screen flex">
+
+    <!-- SIDEBAR NAVIGATION AREA -->
+    <aside class="w-64 bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800/80 flex flex-col justify-between p-6 h-screen sticky top-0 flex-shrink-0 z-20">
+        <div class="space-y-8">
+            <!-- Brand Logo -->
+            <a href="/" class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-orange-500 to-blue-500 p-0.5 flex items-center justify-center">
+                    <div class="w-full h-full bg-slate-900 rounded-[7px] flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <span class="font-bold text-lg text-slate-800 dark:text-white">Pytest<span class="text-orange-500">Migrator</span></span>
+            </a>
+
+            <!-- Menu links list -->
+            <nav class="space-y-1.5">
+                <span class="block text-[10px] uppercase font-bold tracking-widest text-slate-400 dark:text-slate-500 mb-2 pl-3">Workspace Operations</span>
+                
+                <a href="/dashboard" class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition">
+                    <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"></path>
+                    </svg>
+                    <span>Dashboard Console</span>
+                </a>
+
+                <a href="/admin/dashboard" class="flex items-center space-x-3 px-3 py-2 rounded-xl text-xs font-bold bg-blue-500 text-white shadow shadow-blue-500/10">
+                    <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                    </svg>
+                    <span>Admin Control</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Sidebar footer info links -->
+        <div class="border-t border-slate-200 dark:border-slate-900 pt-4 text-xs text-slate-500 space-y-3">
+            <div class="flex items-center space-x-2">
+                <!-- Theme toggle standard action controller -->
+                <button class="theme-toggle theme-toggle-btn w-8 h-8 rounded-lg" title="Toggle Mode">
+                    <svg class="sun-icon w-4 h-4 text-amber-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="5"></circle>
+                    </svg>
+                    <svg class="moon-icon w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+                </button>
+                <span>Theme preference</span>
+            </div>
+            <div class="flex flex-col">
+                <span class="font-semibold text-slate-700 dark:text-slate-400 truncate">{{ session.get('email', 'admin@pytestmigrator.com') }}</span>
+                <span class="text-orange-500">Role: Administrator</span>
+            </div>
+            <a href="/logout" class="block text-rose-500 hover:underline">Log Out</a>
+        </div>
+    </aside>
+
+    <!-- MAIN DASHBOARD VIEWPORT -->
+    <main class="flex-grow p-8 sm:p-12 space-y-10 max-h-screen overflow-y-auto relative z-10 w-full max-w-7xl mx-auto">
+        
+        <!-- Header welcome row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 dark:border-slate-800/40 pb-6 gap-4">
+            <div>
+                <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white">Admin Control Board</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Snoop user profiles, toggle permissions, cascade-clear data caches, or inspect migration analytics logs.</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <form action="/admin/dashboard" method="GET" class="flex items-center space-x-2">
+                    <input type="text" name="search" placeholder="Search user email..." value="{{ search_query }}" class="px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 focus:outline-none">
+                    <button type="submit" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition">Search</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- aggregate summary KPI stats card list -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+            <div class="p-6 rounded-2xl glass-panel border border-slate-200 dark:border-slate-800/40 relative">
+                <span class="block text-xs uppercase font-bold text-slate-500 tracking-wider">Total Users</span>
+                <span class="text-3xl font-extrabold text-slate-800 dark:text-white mt-2 block">{{ stats.total_users }}</span>
+            </div>
+            <div class="p-6 rounded-2xl glass-panel border border-slate-200 dark:border-slate-800/40 relative">
+                <span class="block text-xs uppercase font-bold text-slate-500 tracking-wider">Collections</span>
+                <span class="text-3xl font-extrabold text-slate-800 dark:text-white mt-2 block">{{ stats.total_collections }}</span>
+            </div>
+            <div class="p-6 rounded-2xl glass-panel border border-slate-200 dark:border-slate-800/40 relative">
+                <span class="block text-xs uppercase font-bold text-slate-500 tracking-wider">Scripts</span>
+                <span class="text-3xl font-extrabold text-slate-800 dark:text-white mt-2 block">{{ stats.total_scripts }}</span>
+            </div>
+            <div class="p-6 rounded-2xl glass-panel border border-slate-200 dark:border-slate-800/40 relative">
+                <span class="block text-xs uppercase font-bold text-slate-500 tracking-wider">Test Cases</span>
+                <span class="text-3xl font-extrabold text-slate-800 dark:text-white mt-2 block">{{ stats.total_testcases }}</span>
+            </div>
+            <div class="p-6 rounded-2xl glass-panel border border-slate-200 dark:border-slate-800/40 relative">
+                <span class="block text-xs uppercase font-bold text-slate-500 tracking-wider">Success Rate</span>
+                <span class="text-3xl font-extrabold text-slate-800 dark:text-white mt-2 block">{{ stats.success_rate }}%</span>
+            </div>
+        </section>
+
+        <!-- USER LIST MANAGEMENT TABULATION -->
+        <section class="space-y-4">
+            <h2 class="text-lg font-bold text-slate-800 dark:text-white flex items-center space-x-2">
+                <span>User Accounts</span>
+                <span class="px-2 py-0.5 text-[10px] bg-slate-100 dark:bg-slate-800/80 rounded-full text-slate-500">{{ users|length }} profiles</span>
+            </h2>
+            <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800/80 text-[10px] uppercase font-bold tracking-wider text-slate-500">
+                                <th class="px-6 py-4">ID</th>
+                                <th class="px-6 py-4">Full Name</th>
+                                <th class="px-6 py-4">Email Handle</th>
+                                <th class="px-6 py-4">Role</th>
+                                <th class="px-6 py-4">Status</th>
+                                <th class="px-6 py-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/50 text-xs">
+                            {% for u in users %}
+                            <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-900/20 transition">
+                                <td class="px-6 py-4 font-mono font-bold text-slate-400">{{ u.id }}</td>
+                                <td class="px-6 py-4 text-slate-700 dark:text-slate-300 font-semibold">{{ u.full_name }}</td>
+                                <td class="px-6 py-4 font-mono text-slate-600 dark:text-slate-400">{{ u.email }}</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 rounded text-[10px] font-bold uppercase {% if u.role == 'admin' %}bg-blue-500/10 text-blue-500{% else %}bg-slate-500/10 text-slate-500{% endif %}">
+                                        {{ u.role }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 rounded text-[10px] font-bold uppercase {% if u.is_disabled == 1 %}bg-rose-500/10 text-rose-500{% else %}bg-teal-500/10 text-teal-500{% endif %}">
+                                        {% if u.is_disabled == 1 %}Disabled{% else %}Active{% endif %}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-right space-x-1">
+                                    <button onclick="toggleRole({{ u.id }})" class="px-2 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 rounded text-[10px] font-bold hover:underline transition">Toggle Role</button>
+                                    <button onclick="toggleDisable({{ u.id }})" class="px-2 py-1 bg-purple-500/10 hover:bg-purple-500/20 text-purple-500 rounded text-[10px] font-bold hover:underline transition">Toggle State</button>
+                                    <button onclick="deleteUser({{ u.id }})" class="px-2 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 rounded text-[10px] font-bold hover:underline transition">Purge Account</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLLECTIONS MANAGER LIST TABLE -->
+        <section class="space-y-4">
+            <h2 class="text-lg font-bold text-slate-800 dark:text-white flex items-center space-x-2">
+                <span>Collections Catalog</span>
+            </h2>
+            <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-2xl overflow-hidden shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800/80 text-[10px] uppercase font-bold tracking-wider text-slate-500">
+                                <th class="px-6 py-4">Collection ID</th>
+                                <th class="px-6 py-4">Collection Name</th>
+                                <th class="px-6 py-4">Owner Account</th>
+                                <th class="px-6 py-4">Extracted APIs</th>
+                                <th class="px-6 py-4">Status</th>
+                                <th class="px-6 py-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/50 text-xs">
+                            {% for c in collections %}
+                            <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-900/20 transition">
+                                <td class="px-6 py-4 font-mono font-bold text-slate-400">{{ c.id }}</td>
+                                <td class="px-6 py-4 text-slate-700 dark:text-slate-300 font-semibold">{{ c.collection_name }}</td>
+                                <td class="px-6 py-4 font-mono text-slate-600 dark:text-slate-400">
+                                    {{ c.owner_name or 'N/A' }} <span class="text-[10px] text-slate-400">({{ c.owner_email or 'N/A' }})</span>
+                                </td>
+                                <td class="px-6 py-4 font-mono font-bold">{{ c.total_apis }}</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 rounded text-[10px] font-bold uppercase {% if c.status == 'Completed' %}bg-teal-500/10 text-teal-500{% elif c.status == 'Failed' %}bg-rose-500/10 text-rose-500{% else %}bg-amber-500/10 text-amber-500{% endif %}">
+                                        {{ c.status }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <button onclick="deleteCollection({{ c.id }})" class="px-2 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 rounded text-[10px] font-bold hover:underline transition">Clear Cache</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ADMIN CONSOLE JAVASCRIPT HANDLERS -->
+    <script>
+        function toggleRole(userId) {
+            fetch(`/admin/users/toggle-role/${userId}`, { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error || "Failed to alter user privileges.");
+                }
+            });
+        }
+
+        function toggleDisable(userId) {
+            fetch(`/admin/users/toggle-disable/${userId}`, { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error || "Failed to alter account status.");
+                }
+            });
+        }
+
+        function deleteUser(userId) {
+            if (confirm("Are you absolutely sure you want to permanently delete this user account and cascade delete all their collections and test scripts? This action cannot be undone.")) {
+                fetch(`/admin/users/delete/${userId}`, { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert(data.error || "Failed to delete user profile.");
+                    }
+                });
+            }
+        }
+
+        function deleteCollection(collectionId) {
+            if (confirm("Are you sure you want to cascade delete this collection collection, related API details, converted test script files, and active AI models logs?")) {
+                fetch(`/admin/collections/delete/${collectionId}`, { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert(data.error || "Failed to purge database resources.");
+                    }
+                });
+            }
+        }
+
+        // Dark/light mode theme configuration logic matching dashboard toggle
+        const bodyEl = document.body;
+        const htmlEl = document.documentElement;
+        const themeToggleBtns = document.querySelectorAll('.theme-toggle');
+
+        const activeMode = localStorage.getItem('themeMode') || 'dark';
+        if (activeMode === 'dark') {
+            htmlEl.classList.add('dark');
+            bodyEl.classList.add('dark-mode');
+            document.querySelectorAll('.sun-icon').forEach(i => i.classList.remove('hidden'));
+            document.querySelectorAll('.moon-icon').forEach(i => i.classList.add('hidden'));
+        } else {
+            htmlEl.classList.remove('dark');
+            bodyEl.classList.remove('dark-mode');
+            document.querySelectorAll('.sun-icon').forEach(i => i.classList.add('hidden'));
+            document.querySelectorAll('.moon-icon').forEach(i => i.classList.remove('hidden'));
+        }
+
+        themeToggleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const isDark = htmlEl.classList.contains('dark');
+                if (isDark) {
+                    htmlEl.classList.remove('dark');
+                    bodyEl.classList.remove('dark-mode');
+                    localStorage.setItem('themeMode', 'light');
+                    document.querySelectorAll('.sun-icon').forEach(i => i.classList.add('hidden'));
+                    document.querySelectorAll('.moon-icon').forEach(i => i.classList.remove('hidden'));
+                } else {
+                    htmlEl.classList.add('dark');
+                    bodyEl.classList.add('dark-mode');
+                    localStorage.setItem('themeMode', 'dark');
+                    document.querySelectorAll('.sun-icon').forEach(i => i.classList.remove('hidden'));
+                    document.querySelectorAll('.moon-icon').forEach(i => i.classList.add('hidden'));
+                }
+            });
+        });
+    </script>
+</body>
+</html>
